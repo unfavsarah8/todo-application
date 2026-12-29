@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Daily Tasks</title>
+</head>
+
+<body>
+
+<header>
+    <h1>My Daily Tasks</h1>
+    <p>Organize your daily activities</p>
+</header>
+
+<main>
+
+    <section>
+        <h2>Add New Task</h2>
+
+        <form id="taskForm">
+
+            <label>Task Title:</label>
+            <input type="text" id="taskTitle"
+                   placeholder="Enter task title" required>
+
+            <label>Due Date:</label>
+            <input type="date" id="dueDate" required>
+
+            <label>Priority:</label>
+            <select id="priority">
+                <option>Low</option>
+                <option>Medium</option>
+                <option>High</option>
+            </select>
+
+            <button type="submit">Add Task</button>
+
+        </form>
+    </section>
+
+    <section>
+        <h2>My Tasks</h2>
+
+        <button type="button" onclick="showTasks('all')">All</button>
+        <button type="button" onclick="showTasks('active')">Active</button>
+        <button type="button" onclick="showTasks('completed')">Completed</button>
+
+        <ul id="taskList">
+
+            <li>
+                <input type="checkbox">
+                Study HTML - High
+                <button type="button" onclick="editTask(this)">Edit</button>
+                <button type="button" onclick="deleteTask(this)">Delete</button>
+            </li>
+
+            <li>
+                <input type="checkbox">
+                Practice CSS - Medium
+                <button type="button" onclick="editTask(this)">Edit</button>
+                <button type="button" onclick="deleteTask(this)">Delete</button>
+            </li>
+
+            <li>
+                <input type="checkbox">
+                Learn JavaScript - High
+                <button type="button" onclick="editTask(this)">Edit</button>
+                <button type="button" onclick="deleteTask(this)">Delete</button>
+            </li>
+
+            <li>
+                <input type="checkbox">
+                Read a Book - Low
+                <button type="button" onclick="editTask(this)">Edit</button>
+                <button type="button" onclick="deleteTask(this)">Delete</button>
+            </li>
+
+            <li>
+                <input type="checkbox">
+                Complete Homework - Medium
+                <button type="button" onclick="editTask(this)">Edit</button>
+                <button type="button" onclick="deleteTask(this)">Delete</button>
+            </li>
+
+        </ul>
+    </section>
+
+</main>
+
+<footer>
+    <p>My Daily Tasks - 2026</p>
+</footer>
+
+<script>
+
+const form = document.getElementById("taskForm");
+const taskList = document.getElementById("taskList");
+
+function createTask(title, priority, date = "") {
+
+    const li = document.createElement("li");
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+
+    const text = document.createElement("span");
+    text.textContent = title + " - " + priority +
+        (date ? " - " + date : "");
+
+    checkbox.addEventListener("change", function() {
+        text.style.textDecoration =
+            checkbox.checked ? "line-through" : "none";
+    });
+
+    const edit = document.createElement("button");
+    edit.textContent = "Edit";
+    edit.type = "button";
+
+    edit.onclick = function() {
+        const newTitle = prompt("Enter new task title:", title);
+
+        if (newTitle && newTitle.trim()) {
+            text.textContent = newTitle.trim() + " - " +
+                priority + (date ? " - " + date : "");
+        }
+    };
+
+    const del = document.createElement("button");
+    del.textContent = "Delete";
+    del.type = "button";
+
+    del.onclick = function() {
+        li.remove();
+    };
+
+    li.append(checkbox, text, edit, del);
+    taskList.appendChild(li);
+}
+
+form.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const title = document.getElementById("taskTitle").value.trim();
+    const date = document.getElementById("dueDate").value;
+    const priority = document.getElementById("priority").value;
+
+    if (!title || !date) return;
+
+    createTask(title, priority, date);
+
+    form.reset();
+});
+
+
+function editTask(button) {
+
+    const li = button.closest("li");
+
+    const span = li.querySelector("span");
+
+    let oldTitle = "";
+
+    if (span) {
+        oldTitle = span.textContent;
+    } else {
+        const textNode = Array.from(li.childNodes).find(
+            node => node.nodeType === Node.TEXT_NODE &&
+            node.textContent.trim() !== ""
+        );
+
+        if (textNode) {
+            oldTitle = textNode.textContent.trim();
+        }
+    }
+
+    const newTitle = prompt("Enter new task title:", oldTitle);
+
+    if (newTitle && newTitle.trim() !== "") {
+
+        if (span) {
+            span.textContent = newTitle.trim();
+        } else {
+            const textNode = Array.from(li.childNodes).find(
+                node => node.nodeType === Node.TEXT_NODE &&
+                node.textContent.trim() !== ""
+            );
+
+            if (textNode) {
+                textNode.textContent = " " + newTitle.trim() + " ";
+            }
+        }
+    }
+}
+
+function deleteTask(button) {
+    let task = button.closest("li");
+
+    if (task !== null) {
+        task.remove();
+    }
+}
+
+function showTasks(filter) {
+
+    const tasks = taskList.querySelectorAll("li");
+
+    tasks.forEach(function(task) {
+
+        const checkbox = task.querySelector("input[type='checkbox']");
+
+        if (filter === "all") {
+            task.style.display = "";
+        }
+        else if (filter === "active") {
+            task.style.display = checkbox.checked ? "none" : "";
+        }
+        else if (filter === "completed") {
+            task.style.display = checkbox.checked ? "" : "none";
+        }
+
+    });
+}
+
+</script>
+
+</body>
+</html>
